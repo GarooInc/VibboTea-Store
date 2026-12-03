@@ -114,7 +114,7 @@
                 </p>
                 {% render 'product-carousel-reviews', product: product %}
                 <p class="font-bricolage text-2xl md:text-3xl  md:pt-1 text-left text-black font-medium">
-                  {{ product.price | money }}
+                  {%- assign hp_pct = section.settings.promo_percent | default: 0 -%}{%- assign hp_so = false -%}{%- if product.tags contains 'Sold Out' -%}{%- assign hp_so = true -%}{%- endif -%}{%- assign hp_ns = true -%}{%- for v in product.variants -%}{%- if v.inventory_management == blank or v.inventory_quantity > 0 -%}{%- assign hp_ns = false -%}{%- break -%}{%- endif -%}{%- endfor -%}{%- if hp_ns -%}{%- assign hp_so = true -%}{%- endif -%}{%- if hp_pct > 0 and hp_so == false -%}{%- assign hp_off = product.price | times: hp_pct | plus: 50 | divided_by: 100 -%}<s style="color: #8a8a8a; font-weight: 400; margin-right: 8px;">{{ product.price | money }}</s><span>{{ product.price | minus: hp_off | money }}</span>{%- else -%}{{ product.price | money }}{%- endif -%}
                 </p>
               </div>
             </a>
@@ -231,7 +231,7 @@
               <div class="mt-4">
                 <p class="font-bricolage text-lg md:text-[1.1vw] text-left text-[#575757] font-medium pt-4">{{ product.title }}</p>
                 {% render 'product-carousel-reviews', product: product %}
-                <p class="font-bricolage text-3xl text-left text-black font-medium">{{ product.price | money }}</p>
+                <p class="font-bricolage text-3xl text-left text-black font-medium">{%- assign hp_pct = section.settings.promo_percent | default: 0 -%}{%- assign hp_so = false -%}{%- if product.tags contains 'Sold Out' -%}{%- assign hp_so = true -%}{%- endif -%}{%- assign hp_ns = true -%}{%- for v in product.variants -%}{%- if v.inventory_management == blank or v.inventory_quantity > 0 -%}{%- assign hp_ns = false -%}{%- break -%}{%- endif -%}{%- endfor -%}{%- if hp_ns -%}{%- assign hp_so = true -%}{%- endif -%}{%- if hp_pct > 0 and hp_so == false -%}{%- assign hp_off = product.price | times: hp_pct | plus: 50 | divided_by: 100 -%}<s style="color: #8a8a8a; font-weight: 400; margin-right: 8px;">{{ product.price | money }}</s><span>{{ product.price | minus: hp_off | money }}</span>{%- else -%}{{ product.price | money }}{%- endif -%}</p>
               </div>
 
             </a>
@@ -304,6 +304,16 @@
       "id": "redireccionamiento",
       "label": "Redireccionamiento",
       "default": false
+    },
+    {
+      "type": "range",
+      "id": "promo_percent",
+      "label": "Promo: % off shown on the price",
+      "info": "Crosses out the normal price and shows the price with this % off on in stock products. 0 to turn it off.",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "default": 25
     },
     {
       "type": "collection",
