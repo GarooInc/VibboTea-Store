@@ -398,18 +398,40 @@
           }
           .product-size-picker .variant-option > div:last-child { padding: 8px 0; }
         </style>
-
+.
+        {%- comment -%}
+          Promo (Black Friday): one time price with the % off and the normal
+          price crossed out. Subscriptions keep their own price, since the
+          automatic discount does not apply to them. Set the % to 0 to turn it off.
+        {%- endcomment -%}
+        {%- liquid
+          assign promo_pct = section.settings.promo_percent | default: 0
+          assign cv_price = current_variant.price
+          assign cv_compare = current_variant.compare_at_price | default: 0
+          assign cv_has_compare = false
+          if cv_compare > cv_price
+            assign cv_has_compare = true
+          endif
+          if promo_pct > 0 and current_variant.available
+            unless product.tags contains 'Sold Out'
+              assign cv_off = cv_price | times: promo_pct | plus: 50 | divided_by: 100
+              assign cv_compare = cv_compare | at_least: cv_price
+              assign cv_price = cv_price | minus: cv_off
+              assign cv_has_compare = true
+            endunless
+          endif
+        -%}
         <div id="priceWrapper" class="py-2 flex flex-col gap-2 transition-all duration-300 w-full">
           {% if section.settings.kickstarter_price %}
             <div id="priceDisplay" class="flex items-center gap-4 transition-all duration-300">
               <span data-price-current class="text-3xl md:text-4xl text-black">
-                {{ current_variant.price | money }}
+                {{ cv_price | money }}
               </span>
               <span
                 data-price-compare
-                class="text-2xl md:text-3xl text-gray-400 line-through{% unless current_variant.compare_at_price > current_variant.price %} hidden{% endunless %}"
+                class="text-2xl md:text-3xl text-gray-400 line-through{% unless cv_has_compare %} hidden{% endunless %}"
               >
-                {{ current_variant.compare_at_price | money }}
+                {{ cv_compare | money }}
               </span>
               {% if section.settings.discount_badge_text != blank %}
                 <span class="text-xs md:text-sm font-semibold uppercase bg-red-500 text-white px-2 py-1 rounded-full whitespace-nowrap">
@@ -528,14 +550,14 @@
 
           {% else %}
             <div id="priceDisplay" class="flex items-center gap-4 transition-all duration-300">
-              <span data-price-current class="text-2xl md:text-3xl {% if current_variant.compare_at_price > current_variant.price %}text-red-700{% else %}text-gray-700{% endif %}">
-                {{ current_variant.price | money }}
+              <span data-price-current class="text-2xl md:text-3xl {% if cv_has_compare %}text-red-700{% else %}text-gray-700{% endif %}">
+                {{ cv_price | money }}
               </span>
               <span
                 data-price-compare
-                class="text-xl md:text-2xl text-gray-400 line-through{% unless current_variant.compare_at_price > current_variant.price %} hidden{% endunless %}"
+                class="text-xl md:text-2xl text-gray-400 line-through{% unless cv_has_compare %} hidden{% endunless %}"
               >
-                {{ current_variant.compare_at_price | money }}
+                {{ cv_compare | money }}
               </span>
               {% if section.settings.discount_badge_text != blank %}
                 <span class="text-xs md:text-sm font-semibold uppercase bg-red-500 text-white px-2 py-1 rounded-full whitespace-nowrap">
@@ -614,8 +636,18 @@
       {%- if variant.compare_at_price > variant.price -%}
         {%- assign variant_compare = variant.compare_at_price | money -%}
       {%- endif -%}
+      {%- assign v_price = variant.price -%}
+      {%- assign v_promo_pct = section.settings.promo_percent | default: 0 -%}
+      {%- if v_promo_pct > 0 and variant.available -%}
+        {%- unless product.tags contains 'Sold Out' -%}
+          {%- assign v_off = variant.price | times: v_promo_pct | plus: 50 | divided_by: 100 -%}
+          {%- assign v_original = variant.compare_at_price | default: 0 | at_least: variant.price -%}
+          {%- assign variant_compare = v_original | money -%}
+          {%- assign v_price = variant.price | minus: v_off -%}
+        {%- endunless -%}
+      {%- endif -%}
       {{ variant.id | append: '' | json }}: {
-        "price": {{ variant.price | money | json }},
+        "price": {{ v_price | money | json }},
         "compare": {{ variant_compare | json }},
         "plans": {
           {%- for allocation in variant.selling_plan_allocations -%}
@@ -1177,6 +1209,16 @@
       "id": "discount_badge_text",
       "label": "Discount badge text (next to price)",
       "info": "e.g. 20% OFF. Leave blank to hide."
+    },
+    {
+      "type": "range",
+      "id": "promo_percent",
+      "label": "Promo: % off shown on the price",
+      "info": "Crosses out the normal price and shows the price with this % off (one time purchase, in stock only). 0 to turn it off.",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "default": 25
     },
     {
       "type": "checkbox",
