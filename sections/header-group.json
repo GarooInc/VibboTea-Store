@@ -17,7 +17,7 @@
       "settings": {
         "show_topbar": true,
         "isotipe": "shopify://shop_images/isotipo_black.png",
-        "topbar_announcement_text": "<p>SHOP CYBER MONDAY</p>",
+        "topbar_announcement_text": "<p>SHOP CYBER WEEK</p>",
         "topbar_announcement_text_2": "<p>25% OFF Sitewide</p>",
         "topbar_link": "shopify://pages/newsletter",
         "hide_header_on_scroll": true,
